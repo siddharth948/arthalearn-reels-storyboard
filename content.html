@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+  // Lock-gate: anyone hitting content.html directly without unlocking
+  // gets bounced back to the passcode page. Deterrent-only — DevTools can bypass.
+  if (sessionStorage.getItem("ar_reels_unlocked_v1") !== "1") {
+    window.location.replace("./index.html");
+  }
+</script>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ArthaLearn Reels — Visual Storyboards & Production Bible</title>
+<style>
+  :root{
+    --bg:#070809;
+    --panel:#0e1014;
+    --panel-2:#13161c;
+    --line:rgba(255,255,255,0.06);
+    --line-2:rgba(255,255,255,0.10);
+    --text:#e8eaee;
+    --muted:#8a93a3;
+    --dim:#5b6271;
+    --accent:#10b981;
+    --accent-2:#34d399;
+    --warn:#f59e0b;
+    --danger:#ef4444;
+    --info:#60a5fa;
+    --grid:rgba(255,255,255,0.04);
+    --serif: "EB Garamond", "Iowan Old Style", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,pre{font-family:var(--mono);font-size:0.92em}
+  /* ---------------- top hero ---------------- */
+  .hero{
+    padding:36px 28px 28px;
+    background:
+      radial-gradient(1100px 380px at 80% -10%, rgba(16,185,129,0.18), transparent 70%),
+      radial-gradient(700px 320px at 0% 0%, rgba(59,130,246,0.10), transparent 70%),
+      linear-gradient(180deg, #0a0c10, #070809);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:14px;font-weight:800;letter-spacing:0.4px}
+  .brand .logo-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,#10b981,#34d399);
+    display:grid;place-items:center;color:#072c1e;font-weight:900;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.05) inset;
+  }
+  .brand .name{font-size:14px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+  h1{font-family:var(--serif);font-weight:600;font-size:48px;line-height:1.04;margin:18px 0 10px;letter-spacing:-0.5px}
+  h1 em{color:var(--accent-2);font-style:italic}
+  .lede{color:var(--muted);max-width:780px;font-size:17px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px}
+  .meta{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.02);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .meta .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:0.6px}
+  .meta .v{font-weight:600}
+  .priyal-chip{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(236,72,153,0.18),rgba(217,70,239,0.12));border:1px solid rgba(236,72,153,0.40);color:#f9a8d4;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+
+  /* ---------------- tab nav ---------------- */
+  .tabs{position:sticky;top:0;z-index:50;backdrop-filter:saturate(150%) blur(10px);background:rgba(7,8,9,0.85);border-bottom:1px solid var(--line)}
+  .tabs-inner{display:flex;gap:4px;padding:8px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab{
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;
+    white-space:nowrap;transition:all 0.15s
+  }
+  .tab:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+  .tab.active{color:#062c1f;background:linear-gradient(135deg,#10b981,#34d399);border-color:rgba(255,255,255,0.15)}
+
+  /* ---------------- generic layout ---------------- */
+  main{max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+  section[data-pane]{display:none}
+  section[data-pane].active{display:block}
+  h2{font-family:var(--serif);font-weight:600;font-size:30px;margin:0 0 8px;letter-spacing:-0.3px}
+  h2 .num{display:inline-block;width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.12);color:var(--accent-2);font-family:var(--mono);font-size:15px;text-align:center;line-height:32px;margin-right:10px;vertical-align:middle;border:1px solid rgba(16,185,129,0.30)}
+  h3{font-size:18px;margin:36px 0 12px;letter-spacing:0.2px}
+  h4{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px;font-weight:700}
+  p{margin:0 0 12px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.04);border:1px solid var(--line);color:var(--muted);font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600}
+  .pill.warn{background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.30);color:#fbbf24}
+  .pill.ok{background:rgba(16,185,129,0.10);border-color:rgba(16,185,129,0.30);color:var(--accent-2)}
+  .pill.info{background:rgba(96,165,250,0.10);border-color:rgba(96,165,250,0.30);color:#93c5fd}
+  .grid{display:grid;gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{margin-top:0}
+  .card.subtle{background:var(--panel-2)}
+  .table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .table th,.table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .table th{color:var(--muted);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:0.7px;background:rgba(255,255,255,0.02)}
+  .table td.mono{font-family:var(--mono);color:var(--accent-2);font-size:12px}
+
+  /* ---------------- frame mockup (9:16) ---------------- */
+  .reel-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-top:14px;
+  }
+  .frame{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    display:flex;flex-direction:column;gap:10px;
+    transition:transform 0.15s,box-shadow 0.15s;
+  }
+  .frame:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(16,185,129,0.10);border-color:var(--line-2)}
+  .frame-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .frame-num{font-family:var(--mono);font-weight:800;color:var(--accent-2);font-size:14px}
+  .frame-time{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .canvas{
+    aspect-ratio: 9/16;
+    width:100%;
+    border-radius:10px;
+    background:linear-gradient(180deg,#000,#0d0f12);
+    border:1px solid var(--line-2);
+    position:relative;
+    overflow:hidden;
+    display:grid;
+    place-items:center;
+    color:var(--muted);
+  }
+  .canvas .grid-bg{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    pointer-events:none;
+  }
+  .canvas .safe{
+    position:absolute;
+    top:10%;bottom:10%;left:10%;right:10%;
+    border:1px dashed rgba(255,255,255,0.10);
+    border-radius:6px;
+    pointer-events:none;
+  }
+  .canvas .top-text{
+    position:absolute;top:10%;left:10%;right:10%;
+    font-weight:900;font-size:13px;line-height:1.15;
+    text-align:center;letter-spacing:0.3px;
+    text-shadow:0 0 0 #000, 0 1px 0 #000;
+    -webkit-text-stroke:0.5px #000;
+  }
+  .canvas .bot-text{
+    position:absolute;bottom:14%;left:10%;right:10%;
+    font-weight:800;font-size:11px;line-height:1.2;
+    text-align:center;color:#fff;
+    background:rgba(0,0,0,0.40);padding:6px 8px;border-radius:6px;
+  }
+  .canvas .center-text{
+    position:absolute;top:50%;left:10%;right:10%;transform:translateY(-50%);
+    font-weight:900;font-size:18px;text-align:center;line-height:1.05;letter-spacing:-0.3px;
+  }
+  .canvas .sub{
+    position:absolute;bottom:5%;left:5%;right:5%;
+    font-family:var(--mono);font-size:9px;color:var(--dim);text-align:center;letter-spacing:0.4px;
+  }
+  .canvas .img-label{
+    color:var(--muted);font-style:italic;font-size:11px;text-align:center;padding:0 16px;
+  }
+  .canvas-red{background:linear-gradient(180deg,#1a0606,#220a0a)}
+  .canvas-green{background:linear-gradient(180deg,#062019,#0a2c22)}
+  .canvas-purple{background:linear-gradient(180deg,#0d0820,#1a0f30)}
+  .canvas-screenrec{background:linear-gradient(180deg,#0a0c10,#13161c)}
+  .canvas-talent{background:radial-gradient(circle at 50% 40%, #1a1f2a, #0a0c10 70%)}
+  .canvas-end{background:linear-gradient(180deg,#06180f,#0a2c22)}
+  .canvas-black{background:#000}
+  .canvas-money{background:linear-gradient(180deg,#15050a,#280a14)}
+
+  .frame-meta{font-size:12px;color:var(--muted);line-height:1.5}
+  .frame-meta b{color:var(--text);font-weight:600}
+  .frame-meta .row{display:flex;gap:6px;margin-bottom:3px}
+  .frame-meta .row .k{color:var(--dim);min-width:36px;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:0.4px;padding-top:2px}
+  .frame-meta .row .v{flex:1}
+  .sfx{color:var(--info)}
+  .vo{color:var(--accent-2)}
+  .cap{color:#fbbf24}
+  .red{color:var(--danger)}
+
+  .reel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px;flex-wrap:wrap}
+  .reel-header h2{margin:0}
+  .reel-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0 22px}
+  .reel-meta-grid .card{padding:12px}
+  .reel-meta-grid .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px}
+  .reel-meta-grid .v{font-weight:700;font-size:14px}
+
+  .cookbook details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .cookbook details[open]{border-color:rgba(16,185,129,0.35)}
+  .cookbook summary{cursor:pointer;font-weight:700;color:var(--accent-2);user-select:none}
+  .cookbook summary::-webkit-details-marker{display:none}
+  .cookbook summary::before{content:"▸ ";color:var(--muted)}
+  .cookbook details[open] summary::before{content:"▾ "}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:880px){.two-col{grid-template-columns:1fr}}
+
+  .priyal-card{
+    background:linear-gradient(135deg,rgba(236,72,153,0.10),rgba(168,85,247,0.06));
+    border:1px solid rgba(236,72,153,0.30);
+    border-radius:16px;padding:24px;
+  }
+  .priyal-card h3{color:#f9a8d4;margin-top:0}
+  .checklist{list-style:none;padding:0;margin:8px 0}
+  .checklist li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+  .checklist li:last-child{border-bottom:none}
+  .checklist li::before{content:"✓";color:var(--accent-2);font-weight:900;flex-shrink:0;width:18px}
+
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .tool-card{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .tool-card .ico{width:46px;height:46px;border-radius:10px;background:rgba(16,185,129,0.10);display:grid;place-items:center;font-size:22px}
+  .tool-card .body h4{margin:0 0 4px;color:var(--text);text-transform:none;letter-spacing:0;font-size:15px}
+  .tool-card .body p{margin:0;color:var(--muted);font-size:13px}
+  .tool-card .lic{font-family:var(--mono);font-size:10px;color:var(--dim);background:rgba(255,255,255,0.04);padding:3px 8px;border-radius:5px;border:1px solid var(--line)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .legend .pill{font-size:11px}
+
+  /* print */
+  @media print{
+    .tabs{display:none}
+    section[data-pane]{display:block!important;page-break-after:always}
+    body{background:#fff;color:#000}
+    .canvas{border-color:#888}
+    .frame,.card{box-shadow:none}
+  }
+  hr.div{border:none;border-top:1px dashed var(--line);margin:30px 0}
+  .kbd{font-family:var(--mono);font-size:11px;background:#1c2029;border:1px solid var(--line-2);border-radius:4px;padding:2px 6px;color:var(--text)}
+  .small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand">
+    <div class="logo-mark">A</div>
+    <div>
+      <div class="name">ArthaLearn — Reels Production Bible</div>
+    </div>
+  </div>
+  <h1>Three reels. <em>20 seconds each.</em><br/>One creator. Infinite saves.</h1>
+  <p class="lede">Visual storyboards, shot-by-shot scripts in Hinglish + English, an editor's VN cookbook, open-source tooling guide, and a creator brief built specifically for <b>Priyal</b>. Open this file in any browser. Print to PDF for the shoot day.</p>
+  <div class="meta-row">
+    <div class="meta"><span class="k">Talent</span><span class="v"><span class="priyal-chip">★ Priyal</span></span></div>
+    <div class="meta"><span class="k">Format</span><span class="v">9:16 / 1080×1920 / 30fps</span></div>
+    <div class="meta"><span class="k">Duration</span><span class="v">3 × 20 seconds</span></div>
+    <div class="meta"><span class="k">Editor</span><span class="v">VN by VlogNow</span></div>
+    <div class="meta"><span class="k">Goal</span><span class="v">20M+ views, ₹50–80 CPL</span></div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-target="overview">Overview</button>
+    <button class="tab" data-target="reelA">Reel A · 7th Trade</button>
+    <button class="tab" data-target="reelB">Reel B · Account Killer</button>
+    <button class="tab" data-target="reelC">Reel C · Tip Channel Sach</button>
+    <button class="tab" data-target="reelD" style="background:linear-gradient(90deg,rgba(236,72,153,0.18),rgba(217,70,239,0.12));border:1px solid rgba(236,72,153,0.40);color:#f9a8d4">Reel D · ₹900 Magic ★ Priyal's idea</button>
+    <button class="tab" data-target="priyal">Priyal — Talent Guide</button>
+    <button class="tab" data-target="editor">Editor Handoff (VN)</button>
+    <button class="tab" data-target="tools">Open-Source Tools</button>
+    <button class="tab" data-target="launch">Launch Plan</button>
+    <button class="tab" data-target="compliance" style="background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.30);color:#fbbf24">⚠ Meta Compliance</button>
+    <button class="tab" data-target="pipeline">Code-Edit Pipeline</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============== OVERVIEW ============== -->
+<section data-pane="overview" class="active">
+  <h2><span class="num">·</span>Overview</h2>
+  <p>This pack contains three production-ready Meta Reels designed to drive trial signups for ArthaLearn's Drishti behaviour analyst + trading journal. Each reel uses a different psychological mechanism so they don't cannibalise each other in audience targeting — and so we can A/B which mechanic converts best for the Indian retail trader.</p>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:20px">
+    <div class="card">
+      <h3>🎬 Reel A · The 7th Trade</h3>
+      <p class="small">Revenge-trading POV confession.</p>
+      <div class="legend">
+        <span class="pill warn">High Emotional Pull</span>
+        <span class="pill">Easy to shoot solo</span>
+      </div>
+      <p>Solo phone-in-hand POV. Time-lapse of 7 losing trades on the same day. Climaxes at <b>−₹47,000</b>. Drishti cooldown lock as the saviour.</p>
+      <p class="small"><b>Why it works:</b> Shame is the strongest scroll-stopper. Every F&amp;O trader has had this day.</p>
+    </div>
+    <div class="card">
+      <h3>🎬 Reel B · Account Killer ka Naam</h3>
+      <p class="small">Pause-and-reveal mechanic.</p>
+      <div class="legend">
+        <span class="pill info">High Watch-Completion</span>
+        <span class="pill">Talking head + diagram</span>
+      </div>
+      <p>Priyal asks the question, lets a 1.5-second pause hang, drops the answer with a music-cue: <b>revenge trading</b>. Whiteboard sequence shows the size-doubling math.</p>
+      <p class="small"><b>Why it works:</b> Algorithm rewards the pause. Viewers complete the reel for the reveal, boosting reach.</p>
+    </div>
+    <div class="card">
+      <h3>🎬 Reel C · ₹999 Tip Channel ka Sach</h3>
+      <p class="small">Educational consumer-protection reveal.</p>
+      <div class="legend">
+        <span class="pill ok">High Save Rate</span>
+        <span class="pill">Screen recording heavy</span>
+      </div>
+      <p>Walk through the SEBI RIA registry, expose a fake "VIP tip channel". Save-this-reel CTA. Three rules to verify any educator.</p>
+      <p class="small"><b>Why it works:</b> Useful = saved + shared = cheap CPL. Bilingual captions force engagement.</p>
+    </div>
+  </div>
+
+  <hr class="div"/>
+
+  <h3>How to use this document</h3>
+  <ol>
+    <li><b>Pre-production</b>: Priyal reads the talent guide → memorises hooks (no on-camera reading).</li>
+    <li><b>Shoot day</b>: Each reel section has a 9-frame board. Print or open on tablet next to the camera.</li>
+    <li><b>Edit day</b>: Editor opens the VN cookbook section, follows it row-by-row.</li>
+    <li><b>Launch</b>: Posting schedule + ad-set targeting in the <b>Launch Plan</b> tab.</li>
+  </ol>
+
+  <h3>Visual legend</h3>
+  <div class="legend">
+    <span class="pill"><span class="cap">▢</span> Caption / on-screen text</span>
+    <span class="pill"><span class="vo">▶</span> Voice-over (Priyal)</span>
+    <span class="pill"><span class="sfx">♪</span> SFX cue</span>
+    <span class="pill"><span class="red">▲</span> Music drop / accent</span>
+  </div>
+</section>
+
+<!-- ============== REEL A ============== -->
+<section data-pane="reelA">
+  <div class="reel-header">
+    <div>
+      <h2><span class="num">A</span>The 7th Trade</h2>
+      <p class="small">Revenge trading POV · 20 sec · 9 frames · solo phone shoot</p>
+    </div>
+    <div>
+      <span class="pill warn">Mood: tense, regret, intimacy</span>
+      <span class="priyal-chip">★ Priyal — POV hands + face</span>
+    </div>
+  </div>
+
+  <div class="reel-meta-grid">
+    <div class="card"><div class="k">Props</div><div class="v">Phone, dim lamp, broker app screen-rec</div></div>
+    <div class="card"><div class="k">Wardrobe</div><div class="v">Plain dark t-shirt or hoodie (no logos)</div></div>
+    <div class="card"><div class="k">Location</div><div class="v">Desk, warm low-key light, plain wall</div></div>
+    <div class="card"><div class="k">Voice-over</div><div class="v">Hinglish, soft, regretful</div></div>
+    <div class="card"><div class="k">Music</div><div class="v">Nervous low pulse, ~80 BPM</div></div>
+    <div class="card"><div class="k">Frame rate</div><div class="v">60fps for speed-ramp F4→F6</div></div>
+  </div>
+
+  <div class="reel-grid">
+
+    <!-- F1 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 01</span><span class="frame-time">0.0–2.0s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="top-text" style="color:#fff;font-size:14px">POV: Aaj ka<br/>tera 7th trade</div>
+        <div class="img-label" style="margin-top:60px">[Close-up: phone on desk<br/>screen black, just clock]</div>
+        <div class="sub">SAFE AREA · 1080×1920</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Static close-up. Phone face-up, screen dim. Hand resting nearby.</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Pop-in (top):</b> "POV: Aaj ka tera 7th trade"</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">Silence. Let caption do the work.</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Low heartbeat boom (start)</div></div>
+      </div>
+    </div>
+
+    <!-- F2 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 02</span><span class="frame-time">2.0–4.5s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[POV thumb hovering<br/>over BUY button<br/>slight tremor]</div>
+        <div class="bot-text" style="color:#fbbf24">"Bas ek aur..."</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Top-down POV of phone. Thumb visible, tense.</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Fade (bottom):</b> "Bas ek aur..."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">Whispered: "Bas ek aur, recover ho jaayega"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Notification ding · subtle</div></div>
+      </div>
+    </div>
+
+    <!-- F3 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 03</span><span class="frame-time">4.5–6.5s</span></div>
+      <div class="canvas canvas-red">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff;font-size:22px">−₹3,200</div>
+        <div class="bot-text" style="color:#fbbf24">"Ek aur le le bro"</div>
+        <div class="sub" style="color:#fca5a5">TRADE #1 · LOSS</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Full-screen broker app · red number dominant</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Slide-in left:</b> "Ek aur le le bro"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">"Uh-oh" tonal pluck</div></div>
+      </div>
+    </div>
+
+    <!-- F4 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 04</span><span class="frame-time">6.5–8.5s</span></div>
+      <div class="canvas canvas-red">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff;font-size:24px">−₹14,800</div>
+        <div class="bot-text" style="color:#fbbf24">"Ab toh recover karna"</div>
+        <div class="sub" style="color:#fca5a5">TRADE #4 · WHIP-CUT</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Whip-transition from F3 · larger red number</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Typewriter:</b> "Ab toh recover karna"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Whoosh + clock ticking</div></div>
+      </div>
+    </div>
+
+    <!-- F5 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 05</span><span class="frame-time">8.5–11.0s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[Selfie: eyes-only frame<br/>Priyal · single sweat droplet<br/>slow zoom-in]</div>
+        <div class="bot-text" style="color:rgba(255,255,255,0.7);font-size:10px">"Bas ek aur..."<br/>"Bas ek aur..."</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Eyes-only crop. Slow push-in 100→125%.</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Repeating echo:</b> "Bas ek aur..." × 2 (smaller, fading)</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Muted heartbeat (loud) · everything else ducks</div></div>
+      </div>
+    </div>
+
+    <!-- F6 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 06</span><span class="frame-time">11.0–13.5s</span></div>
+      <div class="canvas canvas-red">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#fff;font-size:11px;font-family:var(--mono);opacity:0.6">7 TRADES · ALL RED</div>
+        <div class="center-text" style="color:#ef4444;font-size:32px;font-weight:900">−₹47,000</div>
+        <div class="bot-text" style="color:#fff;background:rgba(239,68,68,0.30)"><b>3 ghante. Gaya.</b></div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Phone screen — list of 7 red trades · shake on impact</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Shake-on-impact:</b> "3 ghante. ₹47,000. Gaya."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Glass shatter · MUSIC DROPS to silence</div></div>
+      </div>
+    </div>
+
+    <!-- F7 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 07</span><span class="frame-time">13.5–15.5s</span></div>
+      <div class="canvas canvas-black">
+        <div class="center-text" style="color:#34d399;font-size:14px;font-weight:700">Drishti rok deta hai<br/>3rd losing trade pe.</div>
+        <div class="sub" style="color:#10b981">0.5s BLACK FLASH → SOFT REVEAL</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">0.5s black flash → emerald text reveal</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Centred:</b> "Drishti rok deta hai 3rd losing trade pe."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Calm bell · soft pad fades in</div></div>
+      </div>
+    </div>
+
+    <!-- F8 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 08</span><span class="frame-time">15.5–18.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#34d399;font-size:11px;text-align:left;left:14%">▣ Drishti AI</div>
+        <div class="center-text" style="color:#fff;font-size:11px;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.30);padding:10px;border-radius:8px;text-align:left">3 losing trades detected.<br/><b>Cooldown till 11:30 AM.</b></div>
+        <div class="bot-text" style="color:rgba(255,255,255,0.8)">"Tumhara revenge stop."</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Real screen recording of Drishti chat UI · 2× speed to fit</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Tagline:</b> "Tumhara revenge stop."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Soft confirm tone</div></div>
+      </div>
+    </div>
+
+    <!-- F9 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 09</span><span class="frame-time">18.0–20.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff">
+          <div style="font-size:11px;color:#34d399;letter-spacing:2px">ARTHALEARN</div>
+          <div style="font-size:14px;margin-top:14px">7-day free trial</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.7);margin-top:8px">Link in bio ↓</div>
+        </div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Logo · CTA · fade-in 0.6s</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>End card</b> (master template — same across A/B/C)</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Silence. Let the CTA breathe.</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>VN editor cookbook · Reel A</h3>
+  <div class="cookbook">
+    <details open>
+      <summary>Project setup</summary>
+      <p><b>Aspect:</b> 9:16 · <b>Resolution:</b> 1080×1920 · <b>Frame rate:</b> 60fps (we want clean speed-ramps in F4→F6) · <b>Tracks:</b> T1 video / T2 stickers + B-roll / T3 hook captions / T4 sub captions / T5 music / T6 SFX</p>
+    </details>
+    <details>
+      <summary>Step-by-step (15 actions)</summary>
+      <table class="table">
+        <thead><tr><th style="width:40px">#</th><th>VN action</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">01</td><td>Drop video clips on T1, trim to frame durations above</td><td>Each frame timing exact</td></tr>
+          <tr><td class="mono">02</td><td>F1 caption — Animation: <span class="kbd">Pop In</span></td><td>Anton or Bebas Neue · 110pt · White · 4px black stroke</td></tr>
+          <tr><td class="mono">03</td><td>F3 caption — Animation: <span class="kbd">Slide Right</span></td><td>Pop-out: Slide Left · 0.4s</td></tr>
+          <tr><td class="mono">04</td><td>F3→F4 transition: <span class="kbd">Whip</span></td><td>Camera Movement panel · 0.3s</td></tr>
+          <tr><td class="mono">05</td><td>F4 caption — Animation: <span class="kbd">Typewriter</span></td><td>0.05s per char</td></tr>
+          <tr><td class="mono">06</td><td>F5 zoom keyframe 100→125%</td><td>Easing: Smooth</td></tr>
+          <tr><td class="mono">07</td><td>F6 shake — Effect: <span class="kbd">Shake (Medium)</span></td><td>Apply at "₹47,000" reveal · 0.4s</td></tr>
+          <tr><td class="mono">08</td><td>F7 black flash insert</td><td>T1 → Add → Blank → Color: Black · 0.5s</td></tr>
+          <tr><td class="mono">09</td><td>F8 product shot — speed 2×</td><td>Real screen-rec of Drishti UI</td></tr>
+          <tr><td class="mono">10</td><td>F9 end card — Logo PNG on T2</td><td>CTA on T3 · Fade in 0.6s</td></tr>
+          <tr><td class="mono">11</td><td>Music bed on T5 — duck to −8dB during VO</td><td>Search "tense low pulse" on Pixabay</td></tr>
+          <tr><td class="mono">12</td><td>SFX layer T6 — heartbeat / ding / glass crack</td><td>VN built-in <span class="kbd">Sound Effects → Stress</span></td></tr>
+          <tr><td class="mono">13</td><td>Auto-captions ON · fix Hinglish words manually</td><td>VN mangles "revenge"; replace</td></tr>
+          <tr><td class="mono">14</td><td>LUT — <span class="kbd">Cinematic Cold</span> at 40%</td><td>Regret tone</td></tr>
+          <tr><td class="mono">15</td><td>Export 1080p · 60fps · High bitrate</td><td>Reels Optimised preset</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <h3>Caption (Meta Reels copy)</h3>
+  <div class="card subtle">
+    <p>Aapka biggest revenge trade kitne ka tha? Comment karo. 👇<br/>7-day free trial — link in bio.<br/><span class="small">#FnOTraders · #IndianStockMarket · #RevengeTrading · #ArthaLearn</span></p>
+  </div>
+</section>
+
+<!-- ============== REEL B ============== -->
+<section data-pane="reelB">
+  <div class="reel-header">
+    <div>
+      <h2><span class="num">B</span>Account Killer ka Naam</h2>
+      <p class="small">Pause + reveal mechanic · 20 sec · 9 frames · talking head + diagram + screen demo</p>
+    </div>
+    <div>
+      <span class="pill info">Mood: investigative, building, reveal</span>
+      <span class="priyal-chip">★ Priyal — to-camera + voice</span>
+    </div>
+  </div>
+
+  <div class="reel-meta-grid">
+    <div class="card"><div class="k">Props</div><div class="v">Phone, kitchen/cafe BG, optional whiteboard</div></div>
+    <div class="card"><div class="k">Wardrobe</div><div class="v">Smart-casual · neutral colour (no green/red)</div></div>
+    <div class="card"><div class="k">Location</div><div class="v">Bright but soft · cafe corner or home study</div></div>
+    <div class="card"><div class="k">Voice-over</div><div class="v">Confident, clear, slight grin</div></div>
+    <div class="card"><div class="k">Music</div><div class="v">Investigative build → drop at F3</div></div>
+    <div class="card"><div class="k">Frame rate</div><div class="v">30fps</div></div>
+  </div>
+
+  <div class="reel-grid">
+
+    <!-- F1 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 01</span><span class="frame-time">0.0–2.5s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[Priyal looks at camera<br/>Mid-shot · half body]</div>
+        <div class="top-text" style="color:#fff;font-size:13px">95% accounts ko<br/>zero kar deti hai.<br/>Naam hai...</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Mid-shot · eye contact with lens · hands relaxed</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"95% accounts ko zero kar deti hai. Naam hai..."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Low rumble starts (build)</div></div>
+      </div>
+    </div>
+
+    <!-- F2 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 02</span><span class="frame-time">2.5–4.5s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[Same shot · slow PUSH-IN<br/>onto Priyal's eyes]</div>
+        <div class="top-text" style="color:#fbbf24;font-size:18px">...Naam hai...</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Slow push-in 100→115% over 2s · build tension</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v">"...Naam hai..." · 3 dots animate one-by-one</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Rumble crescendo</div></div>
+      </div>
+    </div>
+
+    <!-- F3 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 03</span><span class="frame-time">4.5–7.0s</span></div>
+      <div class="canvas canvas-black">
+        <div class="center-text" style="color:#ef4444;font-size:30px;font-weight:900;-webkit-text-stroke:2px #fff;letter-spacing:-1px">Revenge<br/>Trading.</div>
+        <div class="sub" style="color:#fca5a5">HARD CUT · MUSIC DROPS</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Hard cut to black · giant red text</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Pop + Shake</b> · Anton 220pt · Red <code>#ef4444</code> · White stroke 6px</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v"><b>RUMBLE HITS THEN DROPS TO SILENCE</b> · 200ms reverse-reverb tail</div></div>
+      </div>
+    </div>
+
+    <!-- F4 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 04</span><span class="frame-time">7.0–10.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="img-label">[Whiteboard / Notion diagram]</div>
+        <div class="center-text" style="color:#fff;font-size:11px;text-align:left;line-height:1.7">
+          Trade 1: <span style="color:#ef4444">−₹5,000</span> (1× size)<br/>
+          Trade 2: <span style="color:#ef4444">−₹10,000</span> (2×)<br/>
+          Trade 3: <span style="color:#ef4444">−₹40,000</span> (4×)
+        </div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Whiteboard sequence · OR Notion screen-rec with bullet reveal</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Speech-bubble stickers</b> · pop one-by-one · 0.4s gap</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Pehla loss ₹5,000. Pichla ₹80,000. Same din."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Subtle marker squeak between bullets</div></div>
+      </div>
+    </div>
+
+    <!-- F5 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 05</span><span class="frame-time">10.0–12.5s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#fbbf24;font-size:13px">Same trader.<br/>Same day.<br/>4 trades.</div>
+        <div class="img-label" style="margin-top:60px">[Exponential size curve<br/>graph — bars growing]</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Visualise the exponential — bars growing in stop-motion</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Callout box:</b> "Same trader. Same day. 4 trades."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Shaky rising tone (returns from silence)</div></div>
+      </div>
+    </div>
+
+    <!-- F6 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 06</span><span class="frame-time">12.5–15.0s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[Priyal back on camera<br/>Closing the loop · slight smile]</div>
+        <div class="bot-text" style="color:#fff;background:rgba(16,185,129,0.20)"><b>Drishti detect kar leta hai realtime.</b></div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Mid-shot return · Priyal · resolved energy</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Lower-third (slide-up):</b> "Drishti detect kar leta hai realtime."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Confirm blip</div></div>
+      </div>
+    </div>
+
+    <!-- F7 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 07</span><span class="frame-time">15.0–17.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#34d399;font-size:10px;text-align:left;left:14%">▣ Drishti AI</div>
+        <div class="center-text" style="color:#fff;font-size:10px;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.40);padding:8px;border-radius:8px;text-align:left">
+          <b style="color:#fca5a5">⚠ Pattern detected</b><br/>
+          Position size +200%<br/>after consecutive loss.
+        </div>
+        <div class="bot-text" style="color:#fbbf24">"Wo trade rok deta hai"</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Real Drishti screen-rec OR <span class="kbd">iMessage Notification Sticker</span> mock</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Pop-in from below:</b> "Wo trade rok deta hai"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Alert ping</div></div>
+      </div>
+    </div>
+
+    <!-- F8 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 08</span><span class="frame-time">17.0–19.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:rgba(255,255,255,0.7);font-size:10px">Cooldown enforced.</div>
+        <div class="center-text" style="color:#fbbf24;font-size:36px;font-weight:900;font-family:var(--mono)">29:47</div>
+        <div class="sub" style="color:var(--dim)">COUNTDOWN TIMER · 2× SPEED</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">30-second screen-rec sped to 2× · readable big numbers</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Top:</b> "Cooldown enforced."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Gentle tick-tick · sparse</div></div>
+      </div>
+    </div>
+
+    <!-- F9 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 09</span><span class="frame-time">19.0–20.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff">
+          <div style="font-size:11px;color:#34d399;letter-spacing:2px">ARTHALEARN</div>
+          <div style="font-size:14px;margin-top:14px">7-day free trial</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.7);margin-top:8px">Link in bio ↓</div>
+        </div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">End card — same template across A/B/C</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Silence</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>VN editor cookbook · Reel B</h3>
+  <div class="cookbook">
+    <details open>
+      <summary>Critical — the music drop at F3</summary>
+      <p>This is the entire mechanic. Pick a track with a hard drop ~5s in (search "investigative reveal" on Pixabay). Cut from rising tension to silence at the exact frame "Revenge Trading" appears. Add 200ms reverse-reverb tail before the cut for the "swoosh into silence" feel. <b>Get this right and the reel hits 75%+ watch-completion.</b></p>
+    </details>
+    <details>
+      <summary>Step-by-step (15 actions)</summary>
+      <table class="table">
+        <thead><tr><th style="width:40px">#</th><th>VN action</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">01</td><td>F1 push-in keyframes</td><td>100→115% scale over 2.5s · Easing: Smooth</td></tr>
+          <tr><td class="mono">02</td><td>F2 "Naam hai..." dot animation</td><td>3 separate text layers, 0.3s gap each</td></tr>
+          <tr><td class="mono">03</td><td>F2→F3 transition: <span class="kbd">Cut</span> (no fancy)</td><td>The audio drop does the work</td></tr>
+          <tr><td class="mono">04</td><td>F3 reveal text</td><td>Anton 220pt · Red · White stroke 6px · <span class="kbd">Pop + Shake</span></td></tr>
+          <tr><td class="mono">05</td><td>F3 audio drop on T5</td><td>Cut tension to silence at "Revenge" frame · 200ms reverse-reverb tail</td></tr>
+          <tr><td class="mono">06</td><td>F4 + F5 whiteboard</td><td>OR Notion screen-rec · use VN <span class="kbd">Mask</span> for one-bullet-at-a-time reveal</td></tr>
+          <tr><td class="mono">07</td><td>F4 callout numbers</td><td><span class="kbd">Sticker → Speech Bubble</span> · 0.4s pop each</td></tr>
+          <tr><td class="mono">08</td><td>F6 lower-third</td><td>Slide Up from bottom · 0.5s · semi-transparent black bar BG</td></tr>
+          <tr><td class="mono">09</td><td>F7 popup mock</td><td>Real screen-rec OR <span class="kbd">Stickers → Phone → iMessage</span></td></tr>
+          <tr><td class="mono">10</td><td>F8 cooldown timer</td><td>Real 30s recording · speed 2×</td></tr>
+          <tr><td class="mono">11</td><td>F9 end card</td><td>Logo PNG · CTA · fade-in 0.6s</td></tr>
+          <tr><td class="mono">12</td><td>Music build-and-drop</td><td>Pixabay "investigative reveal"</td></tr>
+          <tr><td class="mono">13</td><td>Auto-captions <b>BILINGUAL ON</b></td><td>Settings → Captions → Style → Bilingual · Hindi below English</td></tr>
+          <tr><td class="mono">14</td><td>LUT — <span class="kbd">Documentary Neutral</span> at 60%</td><td>Newsy investigative feel</td></tr>
+          <tr><td class="mono">15</td><td>Export 1080p · 30fps · High</td><td></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <h3>Caption (Meta Reels copy)</h3>
+  <div class="card subtle">
+    <p>Save this if you've ever doubled-down after a loss.<br/>Drishti will call you out before the 4th red trade.<br/>7-day free trial — link in bio.<br/><span class="small">#TradingPsychology · #StockMarketIndia · #RevengeTrading</span></p>
+  </div>
+</section>
+
+<!-- ============== REEL C ============== -->
+<section data-pane="reelC">
+  <div class="reel-header">
+    <div>
+      <h2><span class="num">C</span>₹999 Tip Channel ka Sach</h2>
+      <p class="small">Educational reveal · 20 sec · 9 frames · screen-rec heavy + light face presence</p>
+    </div>
+    <div>
+      <span class="pill ok">Mood: educational, slightly playful</span>
+      <span class="priyal-chip">★ Priyal — VO + 1 reaction shot</span>
+    </div>
+  </div>
+
+  <div class="reel-meta-grid">
+    <div class="card"><div class="k">Props</div><div class="v">Laptop · phone · screenshots of fake VIP channel</div></div>
+    <div class="card"><div class="k">Wardrobe</div><div class="v">Casual · could be from-home BG</div></div>
+    <div class="card"><div class="k">Tools</div><div class="v">OBS or QuickTime for screen-rec @ 1080×1920</div></div>
+    <div class="card"><div class="k">Voice-over</div><div class="v">Confident, slightly playful</div></div>
+    <div class="card"><div class="k">Music</div><div class="v">Marimba reveal · ~95 BPM · explainer feel</div></div>
+    <div class="card"><div class="k">Frame rate</div><div class="v">30fps</div></div>
+  </div>
+
+  <div class="reel-grid">
+
+    <!-- F1 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 01</span><span class="frame-time">0.0–2.5s</span></div>
+      <div class="canvas canvas-money">
+        <div class="grid-bg"></div>
+        <div class="img-label">[Telegram VIP channel ad<br/>screenshot]</div>
+        <div class="bot-text" style="color:#fff;background:rgba(0,0,0,0.50)">VIP Group — ₹999/month<br/>"80% accuracy"</div>
+        <div class="top-text" style="color:#fbbf24;font-size:13px">₹999 ka 'VIP' channel.<br/>Sach kya hai?</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Static screenshot · slow Ken-Burns 105→112%</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Hook (top):</b> "₹999 ka 'VIP' channel. Sach kya hai?"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Phone notification</div></div>
+      </div>
+    </div>
+
+    <!-- F2 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 02</span><span class="frame-time">2.5–5.0s</span></div>
+      <div class="canvas canvas-money">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fbbf24;font-size:22px;font-weight:900">₹999 / Monthly</div>
+        <div class="sub" style="color:var(--dim)">CIRCLED · ANIMATED STROKE</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">ZOOM IN on price · red circle stroke draws on</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v">"80% accuracy?"</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Sounds great na?"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Cha-ching reverse</div></div>
+      </div>
+    </div>
+
+    <!-- F3 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 03</span><span class="frame-time">5.0–7.5s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[Priyal · raised eyebrow / smirk<br/>Quick cut · 2.5s]</div>
+        <div class="bot-text" style="color:#ef4444;background:rgba(239,68,68,0.20)"><b>Bhai. Scam hai.</b></div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">B-roll reaction · Priyal · raised brow / smirk</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Bottom:</b> "Bhai. Scam hai."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Vinyl scratch</div></div>
+      </div>
+    </div>
+
+    <!-- F4 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 04</span><span class="frame-time">7.5–10.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#34d399;font-size:10px;font-family:var(--mono)">google.com</div>
+        <div class="img-label" style="margin-top:50px">[Browser screen-rec<br/>Google search bar<br/>typing the query]</div>
+        <div class="bot-text" style="color:#fbbf24">→ Step 1: Google karo</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">OBS portrait screen-rec · Google search for <code>"SEBI registered investment adviser &lt;channel name&gt;"</code></div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Arrow sticker</b> + "Step 1: Google karo"</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Pehla step — bas Google pe naam daalo. INA number ke saath."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Keyboard click</div></div>
+      </div>
+    </div>
+
+    <!-- F5 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 05</span><span class="frame-time">10.0–12.5s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#34d399;font-size:10px;font-family:var(--mono)">sebi.gov.in →<br/>Intermediaries</div>
+        <div class="img-label" style="margin-top:50px">[SEBI Intermediaries portal<br/>"Investment Advisers" tab]</div>
+        <div class="bot-text" style="color:#fbbf24">→ Step 2: SEBI portal pe verify</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Click into SEBI's <b>Intermediaries</b> page · find "Investment Advisers" list · search by name</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v">"Step 2: SEBI portal pe verify"</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"SEBI ki website pe Intermediaries section. Investment Advisers ki list. Naam search karo."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Gentle keyboard taps</div></div>
+      </div>
+    </div>
+
+    <!-- F6 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 06</span><span class="frame-time">12.5–15.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#ef4444;font-size:18px;font-weight:900;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.40);padding:14px;border-radius:8px">⚠ NOT REGISTERED</div>
+        <div class="bot-text" style="color:#fbbf24">"Tumhara paisa<br/>unka income."</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Search result · empty / no match</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Bounce In</b> + Glow (red 30%): "Not registered. Tumhara paisa unka income."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Error buzz</div></div>
+      </div>
+    </div>
+
+    <!-- F7 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 07</span><span class="frame-time">15.0–17.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff;font-size:11px;text-align:left">
+          ✓ SEBI RIA registry<br/>
+          ✓ "Guaranteed" = no<br/>
+          ✓ Track record public
+        </div>
+        <div class="bot-text" style="color:#fbbf24"><b>3 rules. Save this reel.</b></div>
+        <div class="top-text" style="color:#fbbf24;font-size:10px">★ SAVE</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Checklist · 3 lines appear with tick-mark stickers · 0.5s gap each</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>"Save this reel"</b> + pulsing save-icon sticker (algorithm signal)</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Pen tick × 3</div></div>
+      </div>
+    </div>
+
+    <!-- F8 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 08</span><span class="frame-time">17.0–19.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="img-label">[ArthaLearn UI<br/>"Verify framework built in"]</div>
+        <div class="bot-text" style="color:rgba(255,255,255,0.85)">"Hum framework sikhate hain.<br/>Tips nahi."</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Solid BG <code>#0A0C0E</code> · small ArthaLearn UI screenshot</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v">Tagline animates from bottom</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Confirm tone</div></div>
+      </div>
+    </div>
+
+    <!-- F9 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 09</span><span class="frame-time">19.0–20.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff">
+          <div style="font-size:11px;color:#34d399;letter-spacing:2px">ARTHALEARN</div>
+          <div style="font-size:14px;margin-top:14px">7-day free trial</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.7);margin-top:8px">Verify before you pay</div>
+        </div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">End card — same template</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Silence</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>VN editor cookbook · Reel C</h3>
+  <div class="cookbook">
+    <details open>
+      <summary>Pre-record screen captures separately</summary>
+      <p>Capture F4 + F5 + F6 with <b>OBS</b> (Mac/Windows free) or <b>QuickTime Player</b> (built-in Mac). Set canvas to portrait <code>1080×1920</code>. Record at 30fps, drop as a single clip into VN. Saves you 30 minutes of compositing.</p>
+    </details>
+    <details>
+      <summary>Step-by-step (15 actions)</summary>
+      <table class="table">
+        <thead><tr><th style="width:40px">#</th><th>VN action</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">01</td><td>F1 — Ken Burns 105→112% over 2.5s</td><td>Static screenshot only</td></tr>
+          <tr><td class="mono">02</td><td>F2 — <span class="kbd">Annotation → Circle</span></td><td>Red stroke · animate <span class="kbd">Draw On</span> 0.4s</td></tr>
+          <tr><td class="mono">03</td><td>F3 — Priyal reaction B-roll</td><td>2.5s clip</td></tr>
+          <tr><td class="mono">04</td><td>F4 + F5 — pre-recorded screen-rec</td><td>OBS/QuickTime → drag into VN</td></tr>
+          <tr><td class="mono">05</td><td>F4 — <span class="kbd">Sticker → Arrow</span></td><td>Slide-in from off-screen pointing at URL</td></tr>
+          <tr><td class="mono">06</td><td>F5 — <span class="kbd">Typewriter Text</span> overlay if needed</td><td>Match keystroke SFX</td></tr>
+          <tr><td class="mono">07</td><td>F6 — <span class="kbd">Bounce In</span> + Glow</td><td>Red glow 30% intensity</td></tr>
+          <tr><td class="mono">08</td><td>F7 — 3 text layers + tick stickers</td><td>0.5s gap each · <span class="kbd">Slide-Right</span> each</td></tr>
+          <tr><td class="mono">09</td><td>F7 — Save-icon sticker top-right</td><td><span class="kbd">Effects → Pulse loop</span> — drives algorithm save signal</td></tr>
+          <tr><td class="mono">10</td><td>F8 — solid BG + tagline</td><td>Slide-up from bottom · 0.5s</td></tr>
+          <tr><td class="mono">11</td><td>F9 — end card same template</td><td></td></tr>
+          <tr><td class="mono">12</td><td>Music — explainer reveal · ~95 BPM</td><td>Pixabay or Artlist</td></tr>
+          <tr><td class="mono">13</td><td>Auto-captions <b>BILINGUAL ON</b></td><td>Force pronunciation file for "scam", "verify", "framework"</td></tr>
+          <tr><td class="mono">14</td><td>LUT — <span class="kbd">Vlog Bright</span> at 50%</td><td>Educational tone</td></tr>
+          <tr><td class="mono">15</td><td>Export 1080p · 30fps · High</td><td></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <h3>Caption (Meta Reels copy)</h3>
+  <div class="card subtle">
+    <p>Save before paying any tip channel. Send to a trader friend.<br/>SEBI RIA registry → sebi.gov.in<br/><span class="small">#SEBI · #TradingScam · #InvestingIndia · #ArthaLearn</span></p>
+  </div>
+</section>
+
+<!-- ============== REEL D — Priyal's Idea ============== -->
+<section data-pane="reelD">
+  <div class="reel-header">
+    <div>
+      <h2><span class="num">D</span>₹900 Magic — Pocket Money ka Sach</h2>
+      <p class="small">Refined from Priyal's draft script · 30 sec · 9 frames · student-money-leak narrative</p>
+    </div>
+    <div>
+      <span class="pill ok">Mood: hopeful, conversational, useful</span>
+      <span class="priyal-chip">★ Original idea by Priyal</span>
+    </div>
+  </div>
+
+  <div class="card subtle" style="margin-bottom:18px;border-left:4px solid #ec4899">
+    <h4 style="color:#f9a8d4;margin:0 0 8px">Editorial changes from raw draft (and why)</h4>
+    <ul class="checklist" style="margin:0">
+      <li><b>Removed cigarette example.</b> Meta's <i>Restricted Goods &amp; Services — Tobacco</i> policy auto-flags any tobacco-adjacent content even when the message is "stop smoking." Risk of full ad rejection. Switched the math to food-delivery, which the original script already had as the second example.</li>
+      <li><b>Added a returns disclaimer frame.</b> Meta's <i>Financial Products &amp; Services</i> policy requires that any return projection (₹38,800 / ₹55,100 / ₹73,500) state the assumed rate + standard market-risk caveat. Without it, ads get rejected as "unrealistic claims."</li>
+      <li><b>Tightened from ~95 seconds → 30 seconds.</b> Reels with the highest watch-completion sit in 25–35s. The math sequence stays; only the explanatory padding gets cut.</li>
+      <li><b>Hook reordered.</b> Lead with the bank-balance shock ("15 tareekh ko broke") instead of the income setup, because the unfamiliar number hooks but the relatable feeling holds.</li>
+      <li><b>Numbers verified.</b> ₹900/mo SIP @ 12% annual return (NIFTY 50 long-term avg): 3y ≈ ₹38.8K, 4y ≈ ₹55.1K, 5y ≈ ₹73.5K. Math is sound; we just have to disclose the rate.</li>
+    </ul>
+  </div>
+
+  <div class="reel-meta-grid">
+    <div class="card"><div class="k">Total length</div><div class="v">30 seconds (vs 20s for A/B/C)</div></div>
+    <div class="card"><div class="k">Tone</div><div class="v">Conversational, lightly playful</div></div>
+    <div class="card"><div class="k">Wardrobe</div><div class="v">Casual student-friendly · hoodie / kurta-jeans</div></div>
+    <div class="card"><div class="k">Location</div><div class="v">Hostel / cafe / bedroom desk</div></div>
+    <div class="card"><div class="k">Voice-over</div><div class="v">Hinglish, friend-explaining tone</div></div>
+    <div class="card"><div class="k">Music</div><div class="v">Upbeat lo-fi · ~95 BPM (NOT tense)</div></div>
+  </div>
+
+  <div class="reel-grid">
+
+    <!-- F1 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 01</span><span class="frame-time">0.0–3.0s</span></div>
+      <div class="canvas canvas-money">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#fff;font-size:13px">Pocket money ₹15,000<br/>15 tareekh ko broke 😶</div>
+        <div class="center-text" style="color:#fbbf24;font-size:24px;font-family:var(--mono);margin-top:14px">₹0.00</div>
+        <div class="sub" style="color:var(--dim)">PHONE BANK APP · BALANCE</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Close-up of phone bank-app screen showing ₹0 balance · date overlay "15 of month"</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Pop-in (top):</b> "Pocket money ₹15,000. 15 tareekh ko broke."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Pocket money milti hai ₹15,000. Phir bhi 15 tareekh tak broke. Kyun?"</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Soft notification "ding"</div></div>
+      </div>
+    </div>
+
+    <!-- F2 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 02</span><span class="frame-time">3.0–7.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff;font-size:11px;text-align:left;line-height:1.7;font-family:var(--mono)">
+          Rent &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ₹6,000<br/>
+          Electricity ₹1,500<br/>
+          Food &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ₹3,000<br/>
+          Travel &nbsp;&nbsp;&nbsp; ₹2,500<br/>
+          ─────────<br/>
+          Total &nbsp;&nbsp;&nbsp;&nbsp; <span style="color:#fbbf24">₹13,000</span>
+        </div>
+        <div class="bot-text" style="color:#34d399">Saved: ₹2,000 ✓</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Receipt-style breakdown · numbers count up (Counter animation)</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Bottom (slide-up):</b> "Theoretically: ₹2,000 bachne chahiye"</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Rent, bill, food, travel — sab ₹13K. Toh ₹2K bachne chahiye thay."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Calculator clicks · soft "ding" on total</div></div>
+      </div>
+    </div>
+
+    <!-- F3 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 03</span><span class="frame-time">7.0–11.0s</span></div>
+      <div class="canvas canvas-money">
+        <div class="grid-bg"></div>
+        <div class="img-label">[Zomato order screenshots<br/>scrolling fast · 3-4 orders<br/>"Ek aur" pattern]</div>
+        <div class="bot-text" style="color:#fbbf24"><b>Paisa udhta nahi hai…<br/>chhoti aadaton mein bahta hai.</b></div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Quick montage · Zomato/Swiggy receipts · ₹220, ₹180, ₹260 etc · scroll past</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Headline reveal:</b> "Paisa udhta nahi hai… chhoti aadaton mein bahta hai."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Paisa kabhi badi cheezon mein nahi udhta. Chhoti aadaton mein udhta hai."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Whoosh · cha-ching reverse on each receipt</div></div>
+      </div>
+    </div>
+
+    <!-- F4 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 04</span><span class="frame-time">11.0–15.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#fff;font-size:11px">Daily leak ka sach</div>
+        <div class="center-text" style="color:#fbbf24;font-size:13px;font-family:var(--mono);text-align:left;line-height:1.7">
+          1 extra order &nbsp; ₹220<br/>
+          1 chai-snack &nbsp; ₹80<br/>
+          ──────────<br/>
+          /day &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ≈ ₹100<br/>
+          /month &nbsp;&nbsp;&nbsp;&nbsp; <span style="color:#ef4444">₹3,000</span>
+        </div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">30-day calendar grid filling with ₹100 stamps · stop-motion build</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Big stat reveal:</b> "₹100/din = ₹3,000/mahine"</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Roz ₹100 ke chhote kharche. Mahine ka ₹3,000."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Stamp tap × 30 (rhythmic build)</div></div>
+      </div>
+    </div>
+
+    <!-- F5 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 05</span><span class="frame-time">15.0–19.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="img-label">[Hand swipes Zomato away →<br/>opens SIP calculator]</div>
+        <div class="center-text" style="color:#34d399;font-size:14px;margin-top:30px"><b>Ek order skip karo.<br/>₹900/mahine SIP.</b></div>
+        <div class="sub" style="color:var(--accent-2)">PIVOT MOMENT</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Swipe-gesture transition · Zomato exits left, SIP planner enters right</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Centred:</b> "Ek order skip karo. ₹900/mahine SIP."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"Half ka skip karo. ₹900 mahine. Wahi ek SIP mein daal do."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Whoosh swipe + uplifting tonal pluck</div></div>
+      </div>
+    </div>
+
+    <!-- F6 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 06</span><span class="frame-time">19.0–23.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="top-text" style="color:#fff;font-size:11px">₹900/month SIP turns into:</div>
+        <div class="center-text" style="color:#34d399;font-size:13px;text-align:left;font-family:var(--mono);line-height:1.7;margin-top:15px">
+          3 saal &nbsp;→ ₹38,800<br/>
+          4 saal &nbsp;→ ₹55,100<br/>
+          5 saal &nbsp;→ ₹73,500
+        </div>
+        <div class="sub" style="color:var(--dim);font-size:8px;line-height:1.3;text-align:center;padding:0 8px">*Assumed 12% annual return.<br/>Mutual fund investments<br/>subject to market risks.</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Bar chart growing year-by-year · numbers count up</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>3 lines reveal sequentially</b> · 0.6s gap each</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>BOTTOM disclaimer (small but readable):</b> "*Assumed 12% annual return. Mutual fund investments subject to market risks."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"3 saal mein ₹38K. 5 saal mein ₹73K. Wahi ek skip ka magic."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Each year-line gets a chime · build to climax</div></div>
+      </div>
+    </div>
+
+    <!-- F7 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 07</span><span class="frame-time">23.0–26.0s</span></div>
+      <div class="canvas canvas-talent">
+        <div class="grid-bg"></div>
+        <div class="safe"></div>
+        <div class="img-label">[Priyal to camera · soft smile<br/>Mid-shot · slightly leaning in]</div>
+        <div class="bot-text" style="color:#fbbf24"><b>"Paise nahi hain" nahi hote.<br/>"Track nahi karte" hote hain.</b></div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Priyal direct-to-camera · warm light · soft smile</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Punchline:</b> "'Paise nahi hain' nahi hote. 'Track nahi karte' hote hain."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"'Paise nahi hain' usually nahi hote. 'Track nahi karte' hote hain."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Music swells</div></div>
+      </div>
+    </div>
+
+    <!-- F8 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 08</span><span class="frame-time">26.0–29.0s</span></div>
+      <div class="canvas canvas-screenrec">
+        <div class="grid-bg"></div>
+        <div class="img-label">[ArthaLearn expense tracker UI<br/>+ SIP planner side]</div>
+        <div class="bot-text" style="color:#34d399"><b>Track. Save. Compound.</b></div>
+        <div class="sub" style="color:var(--accent-2)">PRODUCT DEMO · 3s</div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">Screen-rec of ArthaLearn's expense tracker · scrolls to SIP projection</div></div>
+        <div class="row"><div class="k cap">▢</div><div class="v"><b>Three-word frame:</b> "Track. Save. Compound."</div></div>
+        <div class="row"><div class="k vo">▶</div><div class="v">"ArthaLearn pe expense track karo. SIP plan banao. Compound chalu."</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Soft confirm chime</div></div>
+      </div>
+    </div>
+
+    <!-- F9 -->
+    <div class="frame">
+      <div class="frame-head"><span class="frame-num">FRAME 09</span><span class="frame-time">29.0–30.0s</span></div>
+      <div class="canvas canvas-end">
+        <div class="grid-bg"></div>
+        <div class="center-text" style="color:#fff">
+          <div style="font-size:11px;color:#34d399;letter-spacing:2px">ARTHALEARN</div>
+          <div style="font-size:14px;margin-top:14px">Free for students</div>
+          <div style="font-size:9px;color:rgba(255,255,255,0.7);margin-top:8px">Link in bio ↓</div>
+        </div>
+      </div>
+      <div class="frame-meta">
+        <div class="row"><div class="k">Shot</div><div class="v">End card · STUDENT variant ("Free for students" instead of "7-day trial" — higher conversion for this audience)</div></div>
+        <div class="row"><div class="k sfx">♪</div><div class="v">Music tail · soft fade</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>VN editor cookbook · Reel D</h3>
+  <div class="cookbook">
+    <details open>
+      <summary>Critical: the F6 disclaimer must be readable</summary>
+      <p>Meta's auto-moderator looks for return projections without disclosure. Disclaimer text minimum: <b>16pt at 1080×1920</b>, hold on screen for full duration of F6 (~4s), and must be legible against background (use semi-transparent black bar behind it). Don't shrink it; don't run it for &lt;3 seconds. This is the difference between an approved ad and a rejected one.</p>
+    </details>
+    <details>
+      <summary>Step-by-step (15 actions)</summary>
+      <table class="table">
+        <thead><tr><th style="width:40px">#</th><th>VN action</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">01</td><td>F1 phone bank-app — drop static screenshot, slow Ken-Burns 100→108%</td><td>Or use real screen-rec showing balance update</td></tr>
+          <tr><td class="mono">02</td><td>F2 receipt counter — Text → Animation → <span class="kbd">Counter</span> on each line</td><td>0.4s per line · runs sequentially</td></tr>
+          <tr><td class="mono">03</td><td>F3 receipt scroll — Picture-in-Picture overlays</td><td>Use 3-4 receipt screenshots, animate Slide-Down quickly</td></tr>
+          <tr><td class="mono">04</td><td>F4 stamp build — 30-day calendar grid, animate stamps appearing</td><td>If too time-consuming, single stamp animation looped 30× via VN's <span class="kbd">Effects → Repeat</span></td></tr>
+          <tr><td class="mono">05</td><td>F4→F5 transition: <span class="kbd">Swipe Right</span></td><td>Pivot moment · 0.4s</td></tr>
+          <tr><td class="mono">06</td><td>F5 SIP planner — real screen-rec of ArthaLearn or any SIP calculator</td><td>2-3s clip max</td></tr>
+          <tr><td class="mono">07</td><td>F6 bar chart — 3 bars grow over 3s</td><td>Use VN's <span class="kbd">Sticker → Chart</span> or animate manually with rectangles</td></tr>
+          <tr><td class="mono">08</td><td><b>F6 DISCLAIMER LAYER</b> — bottom text · semi-transparent black bar BG</td><td>Font: Inter 16pt+ · MUST hold for 4s · Animation: Fade in 0.3s</td></tr>
+          <tr><td class="mono">09</td><td>F7 Priyal cut — direct-to-camera B-roll</td><td>3s · soft warm grade</td></tr>
+          <tr><td class="mono">10</td><td>F8 product demo — screen-rec of ArthaLearn expense tracker</td><td>2-3× speed to fit 3s</td></tr>
+          <tr><td class="mono">11</td><td>F9 end card — student variant ("Free for students")</td><td>Custom CTA · doesn't recycle A/B/C end card</td></tr>
+          <tr><td class="mono">12</td><td>Music — upbeat lo-fi · ~95 BPM</td><td>Search "lofi student aesthetic" on Pixabay · NOT tense like Reels A/B</td></tr>
+          <tr><td class="mono">13</td><td>Auto-captions <b>BILINGUAL ON</b></td><td>Hindi script below English · key for save-and-share</td></tr>
+          <tr><td class="mono">14</td><td>LUT — <span class="kbd">Vlog Bright</span> at 60% · warm tilt</td><td>Hopeful tone · NOT cold</td></tr>
+          <tr><td class="mono">15</td><td>Export 1080p · 30fps · High bitrate</td><td></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <h3>Caption (Meta Reels copy — Meta-policy-safe version)</h3>
+  <div class="card subtle">
+    <p>Roz ₹100 bachao. SIP banao. 5 saal mein ₹73K.<br/>Track every rupee — link in bio.<br/><br/><span class="small" style="color:var(--dim)">*Returns assume 12% p.a. NIFTY 50 long-term avg. Mutual fund investments are subject to market risks. Past performance is not indicative of future results.</span><br/><span class="small">#StudentFinance · #SIPInvesting · #MoneyHabits · #ArthaLearn</span></p>
+  </div>
+
+  <h3>Why Reel D is the strongest of the four</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:14px">
+    <div class="card"><h4 style="color:var(--accent-2);margin-top:0">Hopeful, not painful</h4><p class="small">Reels A and B exploit regret. Reel D gives a path. Algorithm rewards hopeful content with longer reach for student demographic.</p></div>
+    <div class="card"><h4 style="color:var(--accent-2);margin-top:0">Universally relatable</h4><p class="small">Every student / 22-30 audience knows the "broke by 15th" feeling. Wider TG than F&amp;O-only reels.</p></div>
+    <div class="card"><h4 style="color:var(--accent-2);margin-top:0">Save + share machine</h4><p class="small">The math (₹38K / ₹55K / ₹73K) is so specific people screenshot it. Saves and shares are the strongest organic-reach signals.</p></div>
+    <div class="card"><h4 style="color:var(--accent-2);margin-top:0">Top-of-funnel friendly</h4><p class="small">Doesn't require existing trader interest. Brings in students who become traders later → bigger LTV cohort than F&amp;O retargeting.</p></div>
+  </div>
+</section>
+
+<!-- ============== PRIYAL ============== -->
+<section data-pane="priyal">
+  <h2><span class="num">★</span>Priyal — Talent Guide</h2>
+  <p>Priyal is the on-camera face for these three reels. Single talent across the trio so the audience starts associating ArthaLearn with one trustworthy creator. Below is a no-nonsense brief: how to prep, what to wear, and the small psych tweaks that make a 20-second reel feel like a real conversation.</p>
+
+  <div class="priyal-card">
+    <h3>Quick brief — what Priyal is doing</h3>
+    <table class="table">
+      <thead><tr><th>Reel</th><th>Priyal's role</th><th>Camera time</th><th>Voice</th></tr></thead>
+      <tbody>
+        <tr><td><b>A · 7th Trade</b></td><td>POV hands + eyes-only frame (F5)</td><td>~3s on camera</td><td>Whispered VO, regretful</td></tr>
+        <tr><td><b>B · Account Killer</b></td><td>Direct-to-camera anchor</td><td>~7s on camera</td><td>Confident, builds tension, soft smile at end</td></tr>
+        <tr><td><b>C · Tip Scam</b></td><td>1 reaction shot (F3) + VO</td><td>~2.5s on camera</td><td>Slightly playful, confident</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Wardrobe — pick from this palette only</h3>
+  <ul class="checklist">
+    <li><b>Tops:</b> Plain charcoal / black / cream / dusty blue. No logos, no patterns, no green or red (clashes with brand colour + win/loss visuals).</li>
+    <li><b>Avoid:</b> Anything shiny (catches light unevenly on phone cameras). White t-shirts (blow out the highlights).</li>
+    <li><b>Hair:</b> Down + natural OR neatly tied. Avoid overly-styled looks — feels less authentic on Reels.</li>
+    <li><b>Makeup:</b> Light, natural. The audience wants to feel like they're talking to a peer, not watching an ad.</li>
+    <li><b>Accessories:</b> Minimal. One small piece OK (delicate chain or studs). No statement pieces.</li>
+  </ul>
+
+  <h3>Lighting — phone-shoot setup</h3>
+  <div class="two-col">
+    <div class="card">
+      <h4>Daytime (preferred)</h4>
+      <p>Sit facing a window at 45° — soft side-light. Don't put the window behind you (silhouette). For Reel B's whiteboard, use the window as fill from the side and a small white card opposite for bounce.</p>
+    </div>
+    <div class="card">
+      <h4>Evening</h4>
+      <p>One warm desk lamp at face level, 45° front-side. One backlight (any phone flashlight propped up) on the wall behind for separation. <b>No</b> overhead fluorescent — kills skin tone.</p>
+    </div>
+  </div>
+
+  <h3>Camera + audio</h3>
+  <ul class="checklist">
+    <li><b>Camera:</b> iPhone or top-tier Android · rear camera (better than front · trust the quality) · 4K 60fps for Reel A speed-ramp · 4K 30fps for B + C</li>
+    <li><b>Mic:</b> Even a ₹500 lavalier wired-mic plugged into the phone is 10× better than the built-in mic · place under the collar 6" from mouth · always test playback before the take</li>
+    <li><b>Tripod:</b> Phone tripod at eye-level for talking head · use a friend or table for POV shots</li>
+    <li><b>Stabilisation:</b> Turn on Cinematic Stabilisation in iPhone settings · or "Action Mode"</li>
+  </ul>
+
+  <h3>Performance notes — the 20-second secret</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:14px">
+    <div class="card">
+      <h4>Hook delivery (first 2 seconds)</h4>
+      <p>Don't smile. Look slightly puzzled or concerned. The hook works because the viewer feels you're about to share a secret. A grin signals "ad" — they'll scroll past.</p>
+    </div>
+    <div class="card">
+      <h4>The pause (Reel B)</h4>
+      <p>After "Naam hai..." — count <b>one Mississippi, two Missi...</b> in your head. Resist the urge to fill silence. The pause is what makes Reel B work.</p>
+    </div>
+    <div class="card">
+      <h4>Eye contact</h4>
+      <p>Look at the LENS, not the screen. Even half a second of off-axis eyes breaks intimacy. Tape a small arrow next to the lens as a guide.</p>
+    </div>
+    <div class="card">
+      <h4>End-card energy</h4>
+      <p>For Reel B's F6, micro-smile + slight nod when you say "Drishti detect kar leta hai realtime." Confidence, not pitch.</p>
+    </div>
+    <div class="card">
+      <h4>Hindi / English switching</h4>
+      <p>Stay in Hinglish like you actually speak. Don't over-articulate the English words — that kills authenticity. "Recovery", "trade", "loss" — say them naturally.</p>
+    </div>
+    <div class="card">
+      <h4>Re-takes</h4>
+      <p>Aim for <b>5 clean takes per frame</b>. The third or fourth is usually the best — first two are "warming up". Editor will pick.</p>
+    </div>
+  </div>
+
+  <h3>Memorisation, not reading</h3>
+  <p>Do <b>not</b> have someone hold a phone with the script next to the camera. The viewer will see your eyes flicker. Memorise each frame's line in 30-second chunks. If you forget a word mid-take, just say "again" and reset — leave it for the editor to cut.</p>
+
+  <h3>Day-of checklist</h3>
+  <ul class="checklist">
+    <li>Phone fully charged + portable charger</li>
+    <li>Tripod + lavalier mic + 1 white bounce card</li>
+    <li>Wardrobe: 2 outfits laid out (1 main + 1 backup)</li>
+    <li>Storyboard PDF open on a tablet beside the camera</li>
+    <li>Water + lip balm (long sessions dry the lips)</li>
+    <li>Test playback every 2-3 takes — catch audio issues early</li>
+    <li>Aim for 90 minutes for all 3 reels' raw footage</li>
+  </ul>
+</section>
+
+<!-- ============== EDITOR ============== -->
+<section data-pane="editor">
+  <h2><span class="num">▶</span>Editor Handoff (VN by VlogNow)</h2>
+  <p>This section assumes the editor is using <b>VN by VlogNow</b> on iPad or Mac. Everything below applies to all 3 reels unless specified.</p>
+
+  <h3>Project setup (one-time, save as template)</h3>
+  <table class="table">
+    <thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Aspect ratio</td><td>9:16 (Reels)</td><td>Meta auto-rejects horizontal</td></tr>
+      <tr><td>Resolution</td><td>1080×1920</td><td>Sharp on retina · safe for transcoding</td></tr>
+      <tr><td>Frame rate</td><td>30fps (60 for Reel A)</td><td>Reel A's speed-ramp F4→F6 needs 60</td></tr>
+      <tr><td>Audio sample rate</td><td>48kHz / 16-bit</td><td>Default · don't change</td></tr>
+      <tr><td>Safe area guides</td><td>ON · 80% centred</td><td>Meta crops 10% on some devices</td></tr>
+      <tr><td>Tracks</td><td>T1 video · T2 stickers · T3 hook caps · T4 sub caps · T5 music · T6 SFX</td><td>Cleanly separated</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Universal export preset</h3>
+  <table class="table">
+    <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Resolution</td><td>1080p</td></tr>
+      <tr><td>Frame rate</td><td>Match project (30 or 60)</td></tr>
+      <tr><td>Bitrate</td><td>HIGH (don't let VN auto-degrade)</td></tr>
+      <tr><td>Codec</td><td>H.264 MP4</td></tr>
+      <tr><td>Audio</td><td>AAC 192kbps stereo</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Common stickers / fonts to download once</h3>
+  <ul class="checklist">
+    <li><b>Anton</b> (Google Fonts, free) — used for hook captions</li>
+    <li><b>Bebas Neue</b> (Google Fonts, free) — alt hook</li>
+    <li><b>Inter</b> (Google Fonts, free) — for sub-captions</li>
+    <li>VN's built-in <span class="kbd">Sound Effects → Stress</span> pack — heartbeats, glass crack</li>
+    <li>VN's built-in <span class="kbd">Stickers → Phone → iMessage</span> — for Reel B's notification mock</li>
+  </ul>
+
+  <h3>5-minute pre-export checklist</h3>
+  <ul class="checklist">
+    <li>Hook is visible <b>without sound</b> in first 2 seconds (caption + visual)</li>
+    <li>CTA is visible for <b>≥3 seconds</b> at the end (Meta requires this for ads)</li>
+    <li>No copyrighted music — confirm royalty-free source</li>
+    <li>Logo is present but not >10% of any single frame</li>
+    <li>Auto-captions on, <b>manually corrected for Hinglish words</b></li>
+    <li>9:16 aspect, all text inside 80% safe area</li>
+    <li>Bitrate set to High (NOT auto)</li>
+    <li>Watch on phone in vertical orientation before signing off</li>
+  </ul>
+
+  <h3>Folder structure for handoff</h3>
+  <pre style="background:var(--panel);padding:14px;border-radius:10px;border:1px solid var(--line);overflow-x:auto;font-size:12px;color:var(--muted);line-height:1.5">
+reel-A-7th-trade/
+  ├─ board.pdf              ← exported from Storyboarder
+  ├─ shot-list.csv          ← shot # / duration / camera / dialogue
+  ├─ assets/
+  │   ├─ logo.png
+  │   ├─ end-card-template.png
+  │   ├─ broker-screenrec.mov
+  │   ├─ drishti-ui-mock.mp4
+  │   └─ font-files/        ← Anton, Bebas Neue
+  ├─ audio/
+  │   ├─ music-bed.mp3
+  │   ├─ sfx-heartbeat.wav
+  │   ├─ sfx-glass-crack.wav
+  │   └─ sfx-confirm.wav
+  ├─ captions-en.srt        ← editable English captions
+  ├─ captions-hi.srt        ← editable Hinglish captions
+  └─ vn-cookbook.pdf        ← this section, printed
+  </pre>
+
+  <p class="small">VN imports SRT files directly — Tools → Import Captions. Saves 20 minutes of manual typing per reel.</p>
+
+</section>
+
+<!-- ============== TOOLS ============== -->
+<section data-pane="tools">
+  <h2><span class="num">◧</span>Open-Source Tools</h2>
+  <p>None of these cost a rupee. Pick the one that matches your team's style.</p>
+
+  <div class="stack">
+    <div class="tool-card">
+      <div class="ico">📋</div>
+      <div class="body">
+        <h4>Storyboarder by Wonder Unit</h4>
+        <p>Frame-by-frame board · stick-figure mode for fast blocking · exports PDF / Premiere XML / Final Cut. <b>Best for</b> the actual storyboard. Mac/Windows/Linux. <a href="https://wonderunit.com/storyboarder/" target="_blank">wonderunit.com/storyboarder</a></p>
+      </div>
+      <div class="lic">MIT</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">🎨</div>
+      <div class="body">
+        <h4>Penpot</h4>
+        <p>Self-hostable Figma alternative. Polished client-share boards. Drop screenshots into 9:16 frames, annotate, export PNG/SVG. <b>Best for</b> the final deck Priyal opens on her tablet. <a href="https://penpot.app" target="_blank">penpot.app</a></p>
+      </div>
+      <div class="lic">MPL-2.0</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">✏️</div>
+      <div class="body">
+        <h4>Excalidraw</h4>
+        <p>Whiteboard-style storyboards in 5 minutes. Hand-drawn aesthetic. Best for early ideation rather than final boards. <a href="https://excalidraw.com" target="_blank">excalidraw.com</a></p>
+      </div>
+      <div class="lic">MIT</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">🖌️</div>
+      <div class="body">
+        <h4>Krita</h4>
+        <p>Pro-grade digital painting + animation app. Use if you want hand-sketched frames. Has a built-in animation timeline. <a href="https://krita.org" target="_blank">krita.org</a></p>
+      </div>
+      <div class="lic">GPL-3.0</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">🎬</div>
+      <div class="body">
+        <h4>Blender (Grease Pencil)</h4>
+        <p>Animated storyboards (frame-to-frame motion). Overkill for reels but essential if you ever want to do complex camera moves. <a href="https://blender.org" target="_blank">blender.org</a></p>
+      </div>
+      <div class="lic">GPL-2.0</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">📹</div>
+      <div class="body">
+        <h4>OBS Studio</h4>
+        <p>Best free screen-recorder. Set canvas to 1080×1920 portrait, capture browser windows for Reel C's SEBI walk-through. <a href="https://obsproject.com" target="_blank">obsproject.com</a></p>
+      </div>
+      <div class="lic">GPL-2.0</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">🎵</div>
+      <div class="body">
+        <h4>FreeSound + Pixabay Music + YouTube Audio Library</h4>
+        <p>Royalty-free SFX (FreeSound, CC0 / CC-BY) and music beds (Pixabay, Pixabay license; YouTube AL, royalty-free). All three are good — Pixabay has the deepest "investigative reveal" / "tension drop" libraries.</p>
+      </div>
+      <div class="lic">CC0/CC-BY</div>
+    </div>
+    <div class="tool-card">
+      <div class="ico">⌨️</div>
+      <div class="body">
+        <h4>OpenShot</h4>
+        <p>If your editor doesn't want to use VN, OpenShot is a solid free desktop alternative. Has timeline tracks, transitions, keyframes. Less polished than VN but exports clean. <a href="https://openshot.org" target="_blank">openshot.org</a></p>
+      </div>
+      <div class="lic">GPL-3.0</div>
+    </div>
+  </div>
+
+  <h3>Recommended workflow</h3>
+  <ol>
+    <li><b>Storyboarder</b> for the 9-frame block (one .storyboard project per reel)</li>
+    <li>Export PDF → opens on iPad next to the camera on shoot day</li>
+    <li><b>OBS</b> for screen recordings (Reel C SEBI walk-through, Reel B Drishti UI demo)</li>
+    <li><b>VN</b> for the final edit (mobile or desktop)</li>
+    <li><b>Penpot</b> for the client/team review deck (export current HTML to PDF if you don't want to set up Penpot)</li>
+  </ol>
+</section>
+
+<!-- ============== LAUNCH ============== -->
+<section data-pane="launch">
+  <h2><span class="num">▴</span>Launch Plan</h2>
+  <p>Posting schedule, ad-set targeting, and A/B variables. Run all 3 reels in parallel for the first 7 days, kill underperformers at 48h.</p>
+
+  <h3>Posting schedule (IST)</h3>
+  <table class="table">
+    <thead><tr><th>Day</th><th>Time</th><th>Reel</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Mon</td><td>7:30–9:00 AM</td><td>Reel A</td><td>Pre-market scroll · audience opens phone</td></tr>
+      <tr><td>Tue</td><td>6:00–8:00 PM</td><td>Reel B</td><td>Post-market reflection · best for confession content</td></tr>
+      <tr><td>Wed</td><td>7:30–9:00 AM</td><td>Reel C</td><td>Educational reels do best in morning saves</td></tr>
+      <tr><td>Thu</td><td>6:00–8:00 PM</td><td>Reel A (boost variant)</td><td>Test the winner from Mon</td></tr>
+      <tr><td>Sat</td><td>10:00 AM</td><td>Reel B</td><td>Saturday review context</td></tr>
+    </tbody>
+  </table>
+  <p class="small"><b>Avoid</b>: market open 9:15–10:00 AM (audience trading, not scrolling).</p>
+
+  <h3>Meta Ads Manager — ad-set targeting</h3>
+  <ul class="checklist">
+    <li><b>Age:</b> 22–40</li>
+    <li><b>Geography:</b> India (test Tier-1 metros first → expand)</li>
+    <li><b>Interests:</b> Zerodha · Upstox · Groww · TradingView · Moneycontrol · "stock market India" · "F&O trading"</li>
+    <li><b>Lookalike audience:</b> 1% LAL of existing trial-signup list (once you have ≥100 signups)</li>
+    <li><b>Placement:</b> Reels ONLY for first 7 days · expand to Feed once you have a winner</li>
+    <li><b>Budget:</b> ₹500/day per reel for first 48h · scale winner to ₹2,000/day</li>
+    <li><b>Optimisation:</b> Conversions (signup) · NOT video views · don't fall for vanity metrics</li>
+  </ul>
+
+  <h3>A/B variables to test</h3>
+  <table class="table">
+    <thead><tr><th>Variable</th><th>Reel A</th><th>Reel B</th><th>Reel C</th></tr></thead>
+    <tbody>
+      <tr><td>Hook language</td><td>Hinglish vs English-only</td><td>Reveal at 4s vs 6s</td><td>"Scam" vs "Trap" wording</td></tr>
+      <tr><td>₹ specificity</td><td>₹47,000 vs "lakhs"</td><td>Exact loss sequence vs vague</td><td>Screen-rec vs animated diagram</td></tr>
+      <tr><td>End card</td><td>Trial offer vs "Drishti analyses"</td><td>Cooldown demo vs static logo</td><td>"Save this" vs "Send to friend"</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Run 2 variants per reel. Kill the bottom 3 by CTR after 48h. Double down on winners.</p>
+
+  <h3>Expected metrics (cold targeting)</h3>
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Floor</th><th>Target</th><th>Best case</th></tr></thead>
+    <tbody>
+      <tr><td>3-sec view rate</td><td>40%</td><td>55%</td><td>70%+</td></tr>
+      <tr><td>Watch completion</td><td>15%</td><td>25%</td><td>40%+ (Reel B)</td></tr>
+      <tr><td>CTR (link click)</td><td>1.0%</td><td>2.0%</td><td>3.5%</td></tr>
+      <tr><td>Cost-per-signup</td><td>₹120</td><td>₹50–80</td><td>₹35</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Escalation triggers (expand or kill)</h3>
+  <ul class="checklist">
+    <li><b>Kill at 48h</b> if CTR &lt; 0.7% AND CPL &gt; ₹150</li>
+    <li><b>Scale 2×</b> if CPL &lt; ₹70 AND watch-completion &gt; 30%</li>
+    <li><b>Spawn variants</b> if one reel breaks ₹50 CPL · iterate language / hook only · keep visuals</li>
+    <li><b>Move to Feed</b> placement once a Reels winner emerges (CPL stable for 5 days)</li>
+  </ul>
+
+  <h3>Engagement-CTA in caption (forces comments)</h3>
+  <ul class="checklist">
+    <li><b>Reel A:</b> "Aapka biggest revenge trade kitne ka tha? Comment karo. 👇"</li>
+    <li><b>Reel B:</b> "What's the one rule you wish you'd followed earlier? Comment below."</li>
+    <li><b>Reel C:</b> "Tag a friend who paid ₹999 for tips. They'll thank you."</li>
+  </ul>
+  <p class="small">Comments are the strongest organic-reach signal. Always reply within 60 minutes — Meta rewards active creators with another reach boost.</p>
+</section>
+
+</main>
+
+<script>
+  // Tab switcher
+  const tabs = document.querySelectorAll('.tab');
+  const panes = document.querySelectorAll('section[data-pane]');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.target;
+      tabs.forEach(t => t.classList.toggle('active', t === tab));
+      panes.forEach(p => p.classList.toggle('active', p.dataset.pane === target));
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+  // Hash routing
+  if (window.location.hash) {
+    const target = window.location.hash.slice(1);
+    const tab = document.querySelector(`.tab[data-target="${target}"]`);
+    if (tab) tab.click();
+  }
+</script>
+
+</body>
+</html>
